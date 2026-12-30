@@ -169,8 +169,13 @@ std::wstring HelperPath() {
   std::wstring dir(path);
   const size_t slash = dir.find_last_of(L"\\/");
   dir = slash == std::wstring::npos ? L"" : dir.substr(0, slash + 1);
-  const std::wstring helper = dir + L"godesk.exe";
-  return ::GetFileAttributesW(helper.c_str()) != INVALID_FILE_ATTRIBUTES ? helper : L"";
+  // The bundled helper is `godesk-agent.exe`; `godesk.exe` is the older name
+  // and is still accepted so existing installs keep working.
+  for (const wchar_t* name : {L"godesk-agent.exe", L"godesk.exe"}) {
+    const std::wstring helper = dir + name;
+    if (::GetFileAttributesW(helper.c_str()) != INVALID_FILE_ATTRIBUTES) return helper;
+  }
+  return L"";
 }
 
 std::wstring CodecsArgument(bool hevc, bool av1) {

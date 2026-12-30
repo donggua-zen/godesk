@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'file_transfer/files_process.dart';
 import 'host_name.dart';
 import 'lan_identity.dart';
+import 'logging/app_logger.dart';
 import 'mock.dart';
 import 'network_path.dart';
 import 'qr_pairing_code.dart';
@@ -388,8 +389,9 @@ class LanDirectory with WidgetsBindingObserver {
       }
       _activeServicePin = pin;
       _bridge = bridge;
-      void end() {
+      void end([String why = 'done']) {
         if (_bridge != bridge) return;
+        AppLogger.log('lan_bridge_end', {'why': why});
         _bridge = null;
         _activeServicePin = _localPin = null;
         bridge.stop();
@@ -411,10 +413,19 @@ class LanDirectory with WidgetsBindingObserver {
 
       bridge.events.listen(
         (e) {
-          if (_bridge == bridge && !_closed) _receive(e);
+          if (_bridge != bridge || _closed) return;
+          try {
+            _receive(e);
+          } catch (error) {
+            AppLogger.log('lan_receive_error', {'error': error.toString()});
+            end('receive');
+          }
         },
-        onError: (Object _) => end(),
-        onDone: end,
+        onError: (Object error) {
+          AppLogger.log('lan_bridge_error', {'error': error.toString()});
+          end('error');
+        },
+        onDone: () => end('done'),
         cancelOnError: true,
       );
       bridge.send({
@@ -457,7 +468,8 @@ class LanDirectory with WidgetsBindingObserver {
         failed = true;
         changed();
       }
-    } catch (_) {
+    } catch (error) {
+      AppLogger.log('lan_launch_error', {'error': error.toString()});
       _failed();
     } finally {
       _starting = false;

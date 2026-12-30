@@ -10,6 +10,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:godesk_native/diagnostic_io.dart';
+
+import '../logging/app_logger.dart';
 import 'package:godesk_native/godesk_native.dart';
 
 /// The helper uses stdin for credentials and commands, and stdout for events.
@@ -87,6 +89,9 @@ class _DesktopFilesProcess implements FilesProcess {
   @override
   void stop() {
     if (_stopping) return;
+    AppLogger.log('helper_stop', {
+      'caller': StackTrace.current.toString().split('\n').take(4).join(' | '),
+    });
     try {
       send({'kind': 'stop'});
     } on StateError {
