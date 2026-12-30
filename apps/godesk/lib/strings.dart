@@ -779,7 +779,7 @@ class S {
   String get checkUpdate => _t('检查更新', 'Check for updates');
   String get updateChecking => _t('正在检查版本…', 'Checking for updates…');
   String get updateCurrent => _t('当前没有可用更新。', 'No updates are available.');
-  String get updateUnavailable => _t('暂时无法访问更新源。', 'The update source is unavailable.');
+  String get updateUnavailable => _t('暂时无法检查更新。最新版本请到 godesk.dingd.cn 下载。', 'Update check is unavailable. Get the latest build from godesk.dingd.cn.');
   String get updateDownload => _t('下载更新', 'Download update');
   String get updateContinue => _t('继续安装', 'Continue installation');
   String get updatePreparing =>
