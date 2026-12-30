@@ -11,8 +11,8 @@ import Foundation
 import ImageIO
 import OSLog
 
-/// Locates the `godesk` helper: next to the app executable
-/// (Contents/MacOS/godesk), or `GODESK_HELPER` while developing.
+/// Locates the `godesk-agent` helper: next to the app executable
+/// (Contents/MacOS/godesk-agent), or `GODESK_HELPER` while developing.
 enum RemoteHelper {
   static var url: URL? {
     if let path = ProcessInfo.processInfo.environment["GODESK_HELPER"],
@@ -20,10 +20,20 @@ enum RemoteHelper {
     {
       return URL(fileURLWithPath: path)
     }
-    guard let url = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("godesk"),
-      FileManager.default.isExecutableFile(atPath: url.path)
-    else { return nil }
-    return url
+    guard let executable = Bundle.main.executableURL else { return nil }
+    let directory = executable.deletingLastPathComponent()
+    // The helper ships as `godesk-agent`. On a case-insensitive volume the
+    // older name `godesk` resolves to the app itself, so a name match is not
+    // enough: the candidate must not be the running executable.
+    let selfPath = executable.resolvingSymlinksInPath().path
+    for name in ["godesk-agent", "godesk"] {
+      let candidate = directory.appendingPathComponent(name)
+      guard FileManager.default.isExecutableFile(atPath: candidate.path),
+        candidate.resolvingSymlinksInPath().path != selfPath
+      else { continue }
+      return candidate
+    }
+    return nil
   }
 
   /// The helper's environment: no proxy (the server is usually on the LAN)

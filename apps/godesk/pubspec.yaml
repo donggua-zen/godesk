@@ -6,7 +6,7 @@
 name: godesk_app
 description: GoDesk 远程 desktop and mobile app.
 publish_to: none
-version: 0.1.4+131
+version: 0.1.5+132
 
 environment:
   sdk: ^3.14.0
