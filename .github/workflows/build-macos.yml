@@ -90,15 +90,27 @@ jobs:
           fi
           REPO=zhendongdong/godesk-releases
           API="https://gitee.com/api/v5/repos/$REPO"
-          ID=$(curl -fsS "$API/releases/tags/$TAG?access_token=$GITEE_TOKEN" 2>/dev/null \
-               | sed -n 's/.*"id":\([0-9]\{1,\}\).*/\1/p' | head -1)
+          # Parse ids with python: the tagged-release body starts with the
+          # uploader, so a greedy sed picks the account id instead.
+          ID=$(curl -fsS --retry 3 --retry-all-errors "$API/releases/tags/$TAG?access_token=$GITEE_TOKEN" 2>/dev/null \
+               | python3 -c 'import json,sys; print(json.load(sys.stdin).get("id",""))' 2>/dev/null || true)
           if [ -z "$ID" ]; then
-            ID=$(curl -fsS -X POST "$API/releases?access_token=$GITEE_TOKEN" \
+            ID=$(curl -fsS --retry 3 --retry-all-errors -X POST "$API/releases?access_token=$GITEE_TOKEN" \
                  --data-urlencode "tag_name=$TAG" \
                  --data-urlencode "name=GoDesk $TAG" \
                  --data-urlencode "target_commitish=master" \
-                 | sed -n 's/.*"id":\([0-9]\{1,\}\).*/\1/p' | head -1)
+                 | python3 -c 'import json,sys; print(json.load(sys.stdin).get("id",""))' 2>/dev/null || true)
           fi
           echo "release id: $ID"
-          curl -fsS -X POST "$API/releases/$ID/attach_files?access_token=$GITEE_TOKEN" \
-            -F "file=@godesk-macos-arm64.zip" -o /dev/null -w "upload http=%{http_code}\n"
+          test -n "$ID"
+          # Gitee occasionally resets the connection on a large body; retry.
+          for attempt in 1 2 3; do
+            code=$(curl -sS --retry 5 --retry-all-errors --retry-delay 5 \
+              -X POST "$API/releases/$ID/attach_files?access_token=$GITEE_TOKEN" \
+              -F "file=@godesk-macos-arm64.zip" -o /dev/null -w '%{http_code}')
+            [ "$code" = "201" ] && break
+            echo "upload attempt $attempt returned $code; retrying"
+            sleep 15
+          done
+          echo "upload http=$code"
+          [ "$code" = "201" ]
