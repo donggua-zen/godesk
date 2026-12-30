@@ -233,7 +233,8 @@ func serve(ctx context.Context, args []string) error {
 	minController := flags.String("minimum-controller-version", "", "minimum compatible controller app version")
 	minHost := flags.String("minimum-host-version", "", "minimum compatible host app version")
 	forceUpdate := flags.Bool("force-host-update", false, "update opted-in hosts below the minimum version")
-	flutterWebDir := flags.String("flutter-web-dir", "", "optional Flutter web build served at /")
+	flutterWebDir := flags.String("flutter-web-dir", "", "optional Flutter web build served under /app/")
+	feedDir := flags.String("feed-dir", "", "optional directory served at /updates/ (signed update feed)")
 	stun := flags.String("stun-url", "", "optional STUN URL: stun:host:port")
 	turn := flags.String("turn-url", "", "optional TURN URL: turn:host:port?transport=udp")
 	turnTCP := flags.String("turn-tcp-url", "", "optional TCP TURN URL: turn:host:port?transport=tcp")
@@ -348,7 +349,7 @@ func serve(ctx context.Context, args []string) error {
 		}
 		stats = &signal.RelayStats{Context: ctx, URL: *statsURL, Token: turnrelay.StatsToken(secret)}
 	}
-	broker := signal.NewServer(signal.ServerConfig{RelayStats: stats, TrustedProxy: trustedProxy, RelayOnly: *relayOnly, RelayDisabled: *noRelay, RelayVideoBitrate: *relayKbps * 1000, MaxSession: *maxSession, MaxConnections: *maxConnections, HostKey: hostKey, Accounts: accounts, Mailer: mailer, AdminEmails: adminEmails, AdminWithout2FA: !*admin2FA, UpdatesDirectory: *updatesDir, ServerUpdate: signal.ServerUpdateConfig{Enabled: *checkUpdates}, Compatibility: compatibility, FlutterWebDirectory: *flutterWebDir, Downloads: downloadURLs(), IssueICE: func(expiry time.Time) []signal.ICEServer {
+	broker := signal.NewServer(signal.ServerConfig{RelayStats: stats, TrustedProxy: trustedProxy, RelayOnly: *relayOnly, RelayDisabled: *noRelay, RelayVideoBitrate: *relayKbps * 1000, MaxSession: *maxSession, MaxConnections: *maxConnections, HostKey: hostKey, Accounts: accounts, Mailer: mailer, AdminEmails: adminEmails, AdminWithout2FA: !*admin2FA, UpdatesDirectory: *updatesDir, ServerUpdate: signal.ServerUpdateConfig{Enabled: *checkUpdates}, Compatibility: compatibility, FlutterWebDirectory: *flutterWebDir, Downloads: downloadURLs(), FeedDirectory: *feedDir, IssueICE: func(expiry time.Time) []signal.ICEServer {
 		var servers []signal.ICEServer
 		if *stun != "" {
 			servers = append(servers, signal.ICEServer{URLs: []string{*stun}})

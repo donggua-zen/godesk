@@ -15,14 +15,12 @@ import 'logging/update_events.dart';
 /// Copies of one signed feed. Keep in step with internal/appupdate/feed.go.
 /// GitHub is often unreachable in mainland China, where the others work.
 final updateFeedUris = [
-  'https://cnb.cool/godesk-app/godesk-release/-/git/raw/main/update-feed.signed.json',
-  'https://cdn.jsdelivr.net/gh/dingd/godesk-releases@master/.github/update-feed.signed.json',
-  'https://fastly.jsdelivr.net/gh/dingd/godesk-releases@master/.github/update-feed.signed.json',
-  'https://raw.githubusercontent.com/dingd/godesk-releases/master/.github/update-feed.signed.json',
+  'https://godesk.dingd.cn/updates/update-feed.signed.json',
+  'https://raw.githubusercontent.com/donggua-zen/godesk/main/feed/update-feed.signed.json',
 ].map(Uri.parse).toList();
 
 /// Ed25519. The private half signs the feed when a release is published.
-const updateFeedKey = 'FtTtuAe3iF7a6MuVQ0gmmSSure4MQEf5+ib/I1haIEQ=';
+const updateFeedKey = 'wfRj8ha8KnieMi08uAsmyHjPjbpo7V6hfW3Lr8DN+mk=';
 
 /// The signature covers package checksums and download addresses, so any
 /// mirror may carry the feed and the packages.

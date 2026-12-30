@@ -19,13 +19,11 @@ import (
 )
 
 // Keep both in step with apps/godesk/lib/update_feed.dart.
-const feedKey = "FtTtuAe3iF7a6MuVQ0gmmSSure4MQEf5+ib/I1haIEQ="
+const feedKey = "wfRj8ha8KnieMi08uAsmyHjPjbpo7V6hfW3Lr8DN+mk="
 
 var feedURLs = []string{
-	"https://cnb.cool/godesk-app/godesk-release/-/git/raw/main/update-feed.signed.json",
-	"https://cdn.jsdelivr.net/gh/dingd/godesk-releases@master/.github/update-feed.signed.json",
-	"https://fastly.jsdelivr.net/gh/dingd/godesk-releases@master/.github/update-feed.signed.json",
-	"https://raw.githubusercontent.com/dingd/godesk-releases/master/.github/update-feed.signed.json",
+	"https://godesk.dingd.cn/updates/update-feed.signed.json",
+	"https://raw.githubusercontent.com/donggua-zen/godesk/main/feed/update-feed.signed.json",
 }
 
 // SignedFeed is a verified copy of GoDesk's signed release feed.

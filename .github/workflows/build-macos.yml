@@ -63,16 +63,16 @@ jobs:
           lipo -info GoDesk.app/Contents/MacOS/godesk-agent || true
           # ARCHS_STANDARD builds a universal app, so the archive is not
           # architecture-specific.
-          ditto -c -k --sequesterRsrc --keepParent GoDesk.app "$GITHUB_WORKSPACE/GoDesk-macos.zip"
-          ls -lh "$GITHUB_WORKSPACE/GoDesk-macos.zip"
-          shasum -a 256 "$GITHUB_WORKSPACE/GoDesk-macos.zip" | tee "$GITHUB_WORKSPACE/GoDesk-macos.zip.sha256"
+          ditto -c -k --sequesterRsrc --keepParent GoDesk.app "$GITHUB_WORKSPACE/godesk-macos-arm64.zip"
+          ls -lh "$GITHUB_WORKSPACE/godesk-macos-arm64.zip"
+          shasum -a 256 "$GITHUB_WORKSPACE/godesk-macos-arm64.zip" | tee "$GITHUB_WORKSPACE/godesk-macos-arm64.zip.sha256"
 
       - uses: actions/upload-artifact@v4
         with:
           name: GoDesk-macos
           path: |
-            GoDesk-macos.zip
-            GoDesk-macos.zip.sha256
+            godesk-macos-arm64.zip
+            godesk-macos-arm64.zip.sha256
           if-no-files-found: error
 
       # Optional: attach the zip to the public Gitee release when a GITEE_TOKEN
@@ -101,4 +101,4 @@ jobs:
           fi
           echo "release id: $ID"
           curl -fsS -X POST "$API/releases/$ID/attach_files?access_token=$GITEE_TOKEN" \
-            -F "file=@GoDesk-macos.zip" -o /dev/null -w "upload http=%{http_code}\n"
+            -F "file=@godesk-macos-arm64.zip" -o /dev/null -w "upload http=%{http_code}\n"

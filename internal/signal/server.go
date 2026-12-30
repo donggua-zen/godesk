@@ -68,6 +68,9 @@ type ServerConfig struct {
 	// Downloads maps a platform name to the installer URL the landing page
 	// offers. A platform with no entry is shown as not published yet.
 	Downloads map[string]string
+	// FeedDirectory serves the signed update feed at /updates/ so clients can
+	// check for new versions without depending on a third-party host.
+	FeedDirectory string
 }
 
 type broker struct {
@@ -268,6 +271,9 @@ func newServer(config ServerConfig) (http.Handler, *broker) {
 	}
 	mux.HandleFunc("GET /api/downloads", b.downloadsJSON)
 	mux.HandleFunc("GET /download/{platform}", b.downloadRedirect)
+	if config.FeedDirectory != "" {
+		mux.Handle("GET /updates/", http.StripPrefix("/updates/", http.FileServer(http.Dir(config.FeedDirectory))))
+	}
 	if config.FlutterWebDirectory != "" {
 		mux.Handle("GET /app/", http.StripPrefix("/app/", http.FileServer(http.Dir(config.FlutterWebDirectory))))
 		mux.HandleFunc("GET /app", func(w http.ResponseWriter, r *http.Request) {
