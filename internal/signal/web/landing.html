@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoDesk · 随时随地控制你的电脑</title>
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="/">
+    <img src="/icon-192.png" alt="" width="28" height="28">
+    <span>GoDesk</span>
+  </a>
+  <nav>
+    <a href="/app/">网页版</a>
+    <a href="#download">下载</a>
+    <a href="/admin">管理后台</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>随时随地控制你的电脑</h1>
+    <p class="lede">
+      局域网内两台设备直接配对，不需要账号；跨网络时连到你自己的服务器，
+      画面和对端直连的 WebRTC 通道传输。
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#download">下载客户端</a>
+      <a class="btn ghost" href="/app/">直接用网页版</a>
+    </div>
+  </section>
+
+  <section id="download" class="cards">
+    <article class="card" data-platform="windows">
+      <h2>Windows</h2>
+      <p>x64 · 解压即用</p>
+      <a class="btn primary small" href="/download/windows">下载 .zip</a>
+    </article>
+    <article class="card" data-platform="android">
+      <h2>Android</h2>
+      <p>Android 7.0 及以上</p>
+      <a class="btn primary small" href="/download/android">下载 APK</a>
+    </article>
+    <article class="card" data-platform="macos">
+      <h2>macOS</h2>
+      <p>Apple 芯片</p>
+      <a class="btn primary small" href="/download/macos">下载</a>
+    </article>
+    <article class="card" data-platform="linux">
+      <h2>Linux</h2>
+      <p>x64 · .deb</p>
+      <a class="btn primary small" href="/download/linux">下载 .deb</a>
+    </article>
+  </section>
+
+  <p class="hint" id="hint" hidden>部分平台安装包暂未发布，稍后再来看看。</p>
+</main>
+
+<footer>
+  <span>基于 <a href="https://github.com/pepedd864/open-remote">OpenRemote</a> 修改，GPL-3.0-only</span>
+</footer>
+
+<script src="/landing.js"></script>
+</body>
+</html>

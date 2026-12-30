@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A / Cursor Bunny. Fit the ears and arrow inside the adaptive icon safe circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:translateX="248" android:translateY="256">
+        <path android:fillColor="#36374C" android:strokeColor="#181827" android:strokeWidth="13" android:strokeLineJoin="round"
+            android:pathData="M121 404C105 425 98 447 101 458C104 471 121 474 150 474C179 474 189 468 193 449L198 423ZM252 417L256 447C258 463 271 468 302 468C330 468 343 463 341 450C340 435 326 411 312 400Z" />
+        <path android:fillColor="#3D87FF" android:strokeColor="#181827" android:strokeWidth="13" android:strokeLineJoin="round"
+            android:pathData="M114 186L71 104C52 65 71 37 105 27C142 16 168 35 176 66L202 157ZM221 149L245 87C255 60 277 52 305 61C335 70 341 96 327 123L302 167Z" />
+        <path android:fillColor="#3D87FF" android:strokeColor="#181827" android:strokeWidth="13"
+            android:pathData="M33 313C33 198 116 124 237 118C350 112 422 184 425 286C429 394 358 440 231 446C104 452 33 416 33 313Z" />
+        <path android:fillColor="#255DE8"
+            android:pathData="M44 344C71 415 151 424 233 416C341 407 394 367 415 260C417 267 418 278 418 287C422 388 356 434 231 439C123 444 57 419 44 344Z" />
+        <path android:fillColor="#191826"
+            android:pathData="M84 293C79 222 158 157 257 153C341 149 391 197 390 264C389 321 318 347 233 355C141 364 89 350 84 293Z" />
+        <path android:fillColor="#FFF9E9"
+            android:pathData="M133 289C133 265 150 243 172 241C191 239 208 250 214 268C217 277 207 283 201 276C192 265 185 261 175 262C161 263 154 272 147 292C144 302 133 300 133 289ZM276 257C276 237 290 218 310 216C329 214 344 227 350 244C353 252 344 258 338 251C329 241 322 237 313 238C302 239 295 249 290 261C286 270 275 267 276 257Z" />
+        <path android:strokeColor="#FFF9E9" android:strokeWidth="11" android:strokeLineCap="round"
+            android:pathData="M236 289C245 299 260 295 264 283" />
+        <path android:strokeColor="#91E7FF" android:strokeWidth="12" android:strokeLineCap="round"
+            android:pathData="M98 199Q111 184 131 174M89 82Q86 64 106 54" />
+        <path android:fillColor="#FFF9E9" android:strokeColor="#181827" android:strokeWidth="14" android:strokeLineJoin="round"
+            android:pathData="M327 315Q319 311 321 321L359 468Q362 478 368 469L392 424L437 476Q443 482 449 477L475 454Q481 448 475 442L429 391L480 378Q490 375 481 370Z" />
+    </group>
+</vector>

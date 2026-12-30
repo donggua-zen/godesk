@@ -1,0 +1,20 @@
+.build/
+.dart_tool/
+build/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+__pycache__/
+packages/godesk_native/ios/godesk_native/GoDeskViewerCore.xcframework/
+packages/godesk_native/android/src/main/jniLibs/
+
+# Local agent workspace (plans, memory, todo)
+.guada/

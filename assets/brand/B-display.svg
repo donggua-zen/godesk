@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="GoDesk · 屏幕兔">
+  <title>GoDesk · Display Bunny</title>
+  <g stroke="#1B161D" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#423741" d="M213 381L204 448H174C158 448 148 458 148 473C148 480 154 484 163 484H349C358 484 364 480 364 473C364 458 354 448 338 448H308L299 381Z"/>
+    <g fill="#FF3975">
+      <path d="M146 176L105 98C86 62 108 32 140 27C173 22 193 40 199 73L216 164Z"/>
+      <path d="M289 162L316 96C327 70 355 63 379 75C404 87 408 112 391 137L364 179Z"/>
+      <path d="M29 228Q29 135 125 135H387Q483 135 483 228V330Q483 422 387 422H125Q29 422 29 330Z"/>
+    </g>
+  </g>
+  <path fill="#1B161D" d="M64 232Q64 169 129 169H383Q448 169 448 232V307Q448 368 383 368H129Q64 368 64 307Z"/>
+  <g fill="#FFF9E9">
+    <rect x="144" y="221" width="41" height="80" rx="20.5" transform="rotate(5 164 261)"/>
+    <path d="M299 267C315 240 345 237 367 256Q377 265 371 274Q367 280 360 276C346 268 324 269 310 279Q296 288 299 267Z"/>
+    <path d="M234 291C242 307 267 307 277 291" fill="none" stroke="#FFF9E9" stroke-width="12" stroke-linecap="round"/>
+    <rect x="226" y="383" width="60" height="14" rx="7"/>
+  </g>
+  <g fill="#FF6191">
+    <ellipse cx="130" cy="309" rx="17" ry="9"/>
+    <ellipse cx="372" cy="309" rx="17" ry="9"/>
+  </g>
+  <path d="M125 76Q128 57 145 54" stroke="#FFA2BF" stroke-width="12" stroke-linecap="round" fill="none"/>
+</svg>

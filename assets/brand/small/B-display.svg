@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="屏幕兔 · 小尺寸">
+  <title>Display Bunny · Small</title>
+  <g stroke="#1B161D" stroke-width="18" stroke-linejoin="round">
+    <path fill="#514655" d="M209 388L203 442H162Q134 442 134 478V485H378V478Q378 442 350 442H309L303 388Z"/>
+    <path fill="#FF3975" d="M140 181L102 111C62 38 172 -9 201 74L223 159ZM282 166L309 95C341 26 441 79 398 144L366 182Z"/>
+    <rect x="21" y="132" width="470" height="286" rx="89" fill="#FF3975"/>
+  </g>
+  <rect x="68" y="179" width="376" height="192" rx="57" fill="#1B161D"/>
+  <rect x="136" y="222" width="49" height="88" rx="24.5" fill="#FFF9E9"/>
+  <path d="M219 301Q250 343 282 300M301 266Q338 230 376 264" fill="none" stroke="#FFF9E9" stroke-linecap="round" stroke-width="28"/>
+</svg>

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Based on OpenRemote original portions. Copyright (c) 2026 pepedd864. Modified for GoDesk 2026-12-30.
+# See LICENSE and NOTICE (GPLv3 section 7(b) attribution). No warranty.
+# Third-party materials retain their own licenses. See THIRD_PARTY.md.
+
+name: godesk_native
+description: "Native window materials (Liquid Glass, vibrancy, Mica) and the iOS 26 tab bar for GoDesk."
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.godesk.native_plugin
+        pluginClass: GoDeskNativePlugin
+      ios:
+        pluginClass: GoDeskNativePlugin
+      macos:
+        pluginClass: GoDeskNativePlugin
+      windows:
+        pluginClass: GodeskNativePluginCApi

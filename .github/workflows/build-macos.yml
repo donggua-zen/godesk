@@ -1,0 +1,94 @@
+name: macOS build
+
+# Builds the Apple-silicon macOS client on a GitHub runner. The app is signed
+# ad-hoc only: users remove the quarantine flag after unzipping, because the
+# project has no Apple Developer identity.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+
+jobs:
+  macos:
+    name: macOS arm64
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: false
+
+      - name: Fetch locked dependencies
+        run: |
+          cd apps/godesk
+          flutter pub get --enforce-lockfile
+
+      - name: Build
+        run: |
+          cd apps/godesk
+          flutter build macos --release --no-pub
+
+      - name: Sign ad-hoc
+        run: |
+          APP=apps/godesk/build/macos/Build/Products/Release/GoDesk.app
+          test -d "$APP"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP" && echo "signature ok"
+
+      - name: Package
+        run: |
+          cd apps/godesk/build/macos/Build/Products/Release
+          ditto -c -k --sequesterRsrc --keepParent GoDesk.app "$GITHUB_WORKSPACE/GoDesk-macos-arm64.zip"
+          ls -lh "$GITHUB_WORKSPACE/GoDesk-macos-arm64.zip"
+          shasum -a 256 "$GITHUB_WORKSPACE/GoDesk-macos-arm64.zip" | tee "$GITHUB_WORKSPACE/GoDesk-macos-arm64.zip.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoDesk-macos-arm64
+          path: |
+            GoDesk-macos-arm64.zip
+            GoDesk-macos-arm64.zip.sha256
+          if-no-files-found: error
+
+      # Optional: attach the zip to the public Gitee release when a GITEE_TOKEN
+      # secret exists. Without the secret the step is a no-op, so forks and
+      # first runs still succeed.
+      - name: Publish to Gitee
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "${GITEE_TOKEN:-}" ]; then
+            echo "GITEE_TOKEN is not set; keeping the artifact only"
+            exit 0
+          fi
+          REPO=zhendongdong/godesk-releases
+          API="https://gitee.com/api/v5/repos/$REPO"
+          ID=$(curl -fsS "$API/releases/tags/$TAG?access_token=$GITEE_TOKEN" 2>/dev/null \
+               | sed -n 's/.*"id":\([0-9]\{1,\}\).*/\1/p' | head -1)
+          if [ -z "$ID" ]; then
+            ID=$(curl -fsS -X POST "$API/releases?access_token=$GITEE_TOKEN" \
+                 --data-urlencode "tag_name=$TAG" \
+                 --data-urlencode "name=GoDesk $TAG" \
+                 --data-urlencode "target_commitish=master" \
+                 | sed -n 's/.*"id":\([0-9]\{1,\}\).*/\1/p' | head -1)
+          fi
+          echo "release id: $ID"
+          curl -fsS -X POST "$API/releases/$ID/attach_files?access_token=$GITEE_TOKEN" \
+            -F "file=@GoDesk-macos-arm64.zip" -o /dev/null -w "upload http=%{http_code}\n"

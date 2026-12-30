@@ -1,0 +1,60 @@
+/*
+SPDX-License-Identifier: GPL-3.0-only
+Based on OpenRemote original portions. Copyright (c) 2026 pepedd864. Modified for GoDesk 2026-12-30.
+See LICENSE and NOTICE (GPLv3 section 7(b) attribution). No warranty.
+Third-party materials retain their own licenses. See THIRD_PARTY.md.
+*/
+:root {
+  color-scheme: light dark;
+  font: 16px system-ui, sans-serif;
+  --page: #edf2fa;
+  --surface: #fff;
+  --text: #17233a;
+  --muted: #526481;
+  --line: #cdd8e9;
+  --action: #205bd0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111a29;
+    --surface: #1a2538;
+    --text: #f0f4fc;
+    --muted: #b6c5df;
+    --line: #3a4d6a;
+    --action: #4279e5;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding: max(2rem, env(safe-area-inset-top)) 1rem 2rem;
+  color: var(--text);
+  background: var(--page);
+}
+.card {
+  margin: 0 auto;
+  max-width: 27rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--surface);
+}
+h1 { font-size: 1.4rem; margin: .7rem 0; }
+p { line-height: 1.5; }
+p:empty { display: none; }
+.hint, dt { color: var(--muted); }
+dl { margin: 1rem 0; border-block: 1px solid var(--line); }
+dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; }
+dt { flex: 0 0 auto; }
+dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+.code { font-family: ui-monospace, monospace; font-weight: bold; letter-spacing: .12em; }
+form, label { display: grid; gap: .55rem; }
+form { gap: .85rem; }
+input, button { font: inherit; border-radius: .6rem; padding: .7rem .8rem; min-height: 2.7rem; }
+input { min-width: 0; border: 1px solid var(--line); color: inherit; background: var(--surface); }
+button { border: 0; background: var(--action); color: #fff; }
+button:disabled { opacity: .65; }
+button.secondary { background: var(--page); color: var(--text); }
+
+small a { color: inherit; overflow-wrap: anywhere; }

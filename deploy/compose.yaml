@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Based on OpenRemote original portions. Copyright (c) 2026 pepedd864. Modified for GoDesk 2026-12-30.
+# See LICENSE and NOTICE (GPLv3 section 7(b) attribution). No warranty.
+# Third-party materials retain their own licenses. See THIRD_PARTY.md.
+
+services:
+  signal:
+    networks: [proxy]
+    build: ..
+    command:
+      - signal
+      - -listen=:8080
+      - -trusted-proxy-ip=${GODESK_PROXY_PREFIX:-172.29.247}.2
+      - -account-dir=/var/lib/godesk/accounts
+      - -disable-relay=${DISABLE_RELAY:-false}
+      - -admin-require-2fa=${ADMIN_REQUIRE_2FA:-true}
+      - -check-updates=${CHECK_UPDATES:-true}
+      - -max-connections=${MAX_CONNECTIONS:-1024}
+      - -max-accounts=${MAX_ACCOUNTS:-1024}
+      - -relay-video-kbps=${RELAY_VIDEO_KBPS:-0}
+      - -stun-url=stun:${TURN_DOMAIN:?Set TURN_DOMAIN}:3478
+      - -turn-url=turn:${TURN_DOMAIN}:3478?transport=udp
+      - -turn-tcp-url=turn:${TURN_DOMAIN}:3478?transport=tcp
+    environment:
+      GODESK_HOST_KEY: ${GODESK_HOST_KEY:?Set GODESK_HOST_KEY}
+      GODESK_TURN_SECRET: ${GODESK_TURN_SECRET:?Set GODESK_TURN_SECRET}
+      GODESK_SMTP_HOST: ${GODESK_SMTP_HOST-}
+      GODESK_SMTP_PORT: ${GODESK_SMTP_PORT-587}
+      GODESK_SMTP_USER: ${GODESK_SMTP_USER-}
+      GODESK_SMTP_PASS: ${GODESK_SMTP_PASS-}
+      GODESK_SMTP_FROM: ${GODESK_SMTP_FROM-}
+      GODESK_SMTP_TLS: ${GODESK_SMTP_TLS-auto}
+      GODESK_ADMIN_EMAILS: ${GODESK_ADMIN_EMAILS-}
+    volumes:
+      - account_data:/var/lib/godesk
+    restart: unless-stopped
+  relay:
+    build: ..
+    command:
+      - relay
+      - -listen=0.0.0.0:3478
+      - -relay-bind=0.0.0.0
+      - -public-ip=${TURN_PUBLIC_IP:?Set TURN_PUBLIC_IP}
+      - -tcp
+    environment:
+      GODESK_TURN_SECRET: ${GODESK_TURN_SECRET:?Set GODESK_TURN_SECRET}
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+      - "49160-49259:49160-49259/udp"
+    restart: unless-stopped
+  caddy:
+    networks:
+      proxy:
+        ipv4_address: ${GODESK_PROXY_PREFIX:-172.29.247}.2
+    image: caddy:2-alpine
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?Set PUBLIC_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: ${GODESK_PROXY_PREFIX:-172.29.247}.0/28
+          ip_range: ${GODESK_PROXY_PREFIX:-172.29.247}.8/29
+volumes:
+  account_data:
+  caddy_data:
+  caddy_config:

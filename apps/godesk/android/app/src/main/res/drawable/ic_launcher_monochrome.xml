@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A / Cursor Bunny, single ink for Android themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:translateX="248" android:translateY="256">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M103 178L65 106C25 25 152 -9 181 67L205 142ZM228 149L254 86C282 12 381 56 350 123L319 172Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M25 312C25 198 116 122 237 118C352 112 430 188 430 290Q430 314 425 325L382 310C392 294 395 279 395 261C394 194 342 149 258 153C159 157 79 220 84 293C89 350 141 364 233 355Q273 352 303 344L326 428Q282 446 221 448C94 455 25 413 25 312Z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="28" android:strokeLineCap="round"
+            android:pathData="M133 297Q164 222 206 277M277 260Q299 194 343 248" />
+        <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="12" android:strokeLineJoin="round"
+            android:pathData="M319 310L363 474L391 422L444 483L480 451L426 390L484 375Z" />
+    </group>
+</vector>

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Based on OpenRemote original portions. Copyright (c) 2026 pepedd864. Modified for GoDesk 2026-12-30.
+# See LICENSE and NOTICE (GPLv3 section 7(b) attribution). No warranty.
+# Third-party materials retain their own licenses. See THIRD_PARTY.md.
+
+name: godesk_ui
+description: GoDesk shared design system — tokens, theme and reusable widgets for every platform.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
+  cupertino_icons: ^1.0.9
+  material_symbols_icons: ^4.2960.0
+  qr: ^4.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/mark.png
+    - assets/brand/mark-dark.png
+    - assets/brand/mark-small.png
+    - assets/brand/mark-small-dark.png

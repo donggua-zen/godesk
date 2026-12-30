@@ -1,0 +1,1 @@
+../../../../macos/godesk_native/Sources/godesk_native/MainThreadWatchdog.swift

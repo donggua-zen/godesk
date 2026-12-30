@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Based on OpenRemote original portions. Copyright (c) 2026 pepedd864. Modified for GoDesk 2026-12-30.
+// See LICENSE and NOTICE (GPLv3 section 7(b) attribution). No warranty.
+// Third-party materials retain their own licenses. See THIRD_PARTY.md.
+
+// Unit tests for Linux native worker pure logic (JSON, Base64, input mapping,
+// cursor PNG encoding, display ID sanitization, FFmpeg aspect/NAL helpers).
+#include "linux_ffmpeg.h"
+#include "linux_json.h"
+#include "linux_x11_capture.h"
+#include "linux_x11_cursor.h"
+#include "linux_x11_input.h"
+
+#include <X11/keysym.h>
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+using namespace godesk_linux;
+
+namespace {
+
+#define CHECK(expr)                                                                         \
+  do {                                                                                      \
+    if (!(expr)) {                                                                          \
+      std::fprintf(stderr, "CHECK failed at %s:%d: %s\n", __FILE__, __LINE__, #expr);       \
+      std::abort();                                                                         \
+    }                                                                                       \
+  } while (0)
+
+void TestJsonRoundTrip() {
+  JsonObject obj{
+      {"kind", "input"},
+      {"down", true},
+      {"count", 42},
+      {"ratio", 0.5},
+      {"text", "hello \"中文\"\nline2"},
+      {"nested", JsonObject{{"key", "KeyA"}}},
+      {"list", JsonArray{1, "two", false, nullptr}},
+  };
+  const std::string encoded = json::Stringify(JsonValue(obj));
+  const auto decoded = json::Parse(encoded);
+  CHECK(decoded.has_value());
+  const auto* root = decoded->AsObject();
+  CHECK(root != nullptr);
+  CHECK(json::Str(*root, "kind") == "input");
+  CHECK(json::Flag(*root, "down") == true);
+  CHECK(json::Int(*root, "count") == 42);
+  CHECK(json::Str(*root, "text") == "hello \"中文\"\nline2");
+  const auto* nested = json::Map(*root, "nested");
+  CHECK(nested != nullptr && json::Str(*nested, "key") == "KeyA");
+}
+
+void TestBase64() {
+  const std::string sample = "GoDesk Linux Host 你好!";
+  const std::string b64 = Base64Encode(reinterpret_cast<const uint8_t*>(sample.data()), sample.size());
+  const auto back = Base64Decode(b64);
+  CHECK(back.has_value());
+  CHECK(std::string(reinterpret_cast<const char*>(back->data()), back->size()) == sample);
+  CHECK(!Base64Decode("!!!").has_value());
+}
+
+void TestInputMapping() {
+  CHECK(BrowserCodeToX11KeySym("KeyA") == XK_a);
+  CHECK(BrowserCodeToX11KeySym("KeyZ") == XK_z);
+  CHECK(BrowserCodeToX11KeySym("Digit0") == XK_0);
+  CHECK(BrowserCodeToX11KeySym("Digit9") == XK_9);
+  CHECK(BrowserCodeToX11KeySym("Enter") == XK_Return);
+  CHECK(BrowserCodeToX11KeySym("ControlLeft") == XK_Control_L);
+  CHECK(BrowserCodeToX11KeySym("ShiftRight") == XK_Shift_R);
+  CHECK(BrowserCodeToX11KeySym("MetaLeft") == XK_Super_L);
+  CHECK(BrowserCodeToX11KeySym("F12") == XK_F12);
+  CHECK(BrowserCodeToX11KeySym("UnknownKey") == 0);
+
+  CHECK(GoDeskButtonToX11(0) == 1);
+  CHECK(GoDeskButtonToX11(1) == 2);
+  CHECK(GoDeskButtonToX11(2) == 3);
+  CHECK(GoDeskButtonToX11(3) == 8);
+  CHECK(GoDeskButtonToX11(4) == 9);
+  CHECK(GoDeskButtonToX11(5) == 0);
+
+  CHECK(UnicodeCodepointToKeySym('a') == 'a');
+  CHECK(UnicodeCodepointToKeySym(0x4f60) == 0x01004f60u);  // '你'
+  CHECK(UnicodeCodepointToKeySym('\n') == XK_Return);
+  CHECK(UnicodeCodepointToKeySym(7) == 0);
+
+  WheelAccumulator wheel;
+  auto [hx1, vy1] = wheel.Push(0, 60);
+  CHECK(hx1 == 0 && vy1 == 1);
+  auto [hx2, vy2] = wheel.Push(-60, -120);
+  CHECK(hx2 == -1 && vy2 == -2);
+  // Small fractional steps accumulate.
+  auto [hx3, vy3] = wheel.Push(0, 10);
+  CHECK(hx3 == 0 && vy3 == 0);
+  auto [hx4, vy4] = wheel.Push(0, 10);
+  CHECK(hx4 == 0 && vy4 == 0);
+  auto [hx5, vy5] = wheel.Push(0, 10);
+  CHECK(hx5 == 0 && vy5 == 1);
+
+  auto [cdx1, cdy1] = ClampRelativeDelta(2500.0, -1800.0);
+  CHECK(cdx1 == 1200 && cdy1 == -1200);
+  auto [cdx2, cdy2] = ClampRelativeDelta(NAN, INFINITY);
+  CHECK(cdx2 == 0 && cdy2 == 0);
+  int merged_x = 0, merged_y = 0;
+  CHECK(TryCoalesceRelativeDelta(300, -100, 400, 50, merged_x, merged_y));
+  CHECK(merged_x == 700 && merged_y == -50);
+  CHECK(!TryCoalesceRelativeDelta(1000, 0, 300, 0, merged_x, merged_y));
+}
+
+void TestCursorPng() {
+  const uint32_t argb[4] = {0xff123456u, 0x80800000u, 0x00000000u, 0xffffffffu};
+  std::vector<uint8_t> rgba;
+  ArgbPremulToRgba(argb, 4, rgba);
+  CHECK(rgba.size() == 16);
+  CHECK(rgba[0] == 0x12 && rgba[1] == 0x34 && rgba[2] == 0x56 && rgba[3] == 0xff);
+  CHECK(rgba[4] == 255 && rgba[5] == 0 && rgba[6] == 0 && rgba[7] == 0x80);
+  CHECK(rgba[8] == 0 && rgba[9] == 0 && rgba[10] == 0 && rgba[11] == 0);
+
+  const auto png = EncodeRgbaPng(2, 2, rgba.data());
+  CHECK(png.size() > 32);
+  static constexpr uint8_t kSig[8] = {0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a};
+  CHECK(std::memcmp(png.data(), kSig, 8) == 0);
+}
+
+void TestFfmpegHelpers() {
+  int ow = 0, oh = 0;
+  FitAspectEven(1920, 1080, 1280, 720, ow, oh);
+  CHECK(ow == 1280 && oh == 720);
+  FitAspectEven(1366, 768, 1920, 1080, ow, oh);
+  CHECK(ow == 1366 && oh == 768);
+  FitAspectEven(1365, 767, 1920, 1080, ow, oh);
+  CHECK(ow == 1364 && oh == 766);
+
+  const uint8_t h264_sps[] = {0, 0, 0, 1, 0x67, 0x42, 0, 0, 0, 1, 0x65};
+  const uint8_t h264_idr_only[] = {0, 0, 0, 1, 0x65, 0x88};
+  const uint8_t hevc_vps[] = {0, 0, 0, 1, 0x40, 0x01, 0, 0, 0, 1, 0x26, 0x01};
+  CHECK(StartsWithParameterSets(h264_sps, sizeof(h264_sps), false));
+  CHECK(!StartsWithParameterSets(h264_idr_only, sizeof(h264_idr_only), false));
+  CHECK(StartsWithParameterSets(hevc_vps, sizeof(hevc_vps), true));
+}
+
+void TestDisplaySanitize() {
+  CHECK(SanitizeDisplayId("Virtual-1", 0) == "Virtual-1");
+  CHECK(SanitizeDisplayId("HDMI:0/1", 0) == "HDMI_0_1");
+  CHECK(SanitizeDisplayId("", 2) == "display-2");
+}
+
+}  // namespace
+
+int main() {
+  TestJsonRoundTrip();
+  TestBase64();
+  TestInputMapping();
+  TestCursorPng();
+  TestFfmpegHelpers();
+  TestDisplaySanitize();
+  std::printf("linux_worker_test: all assertions passed\n");
+  return 0;
+}

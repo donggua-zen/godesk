@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "GoDesk";
+"CFBundleName" = "GoDesk";
+"NSLocalNetworkUsageDescription" = "GoDesk needs local network access to connect to self-hosted servers and devices on your LAN.";
+"NSMicrophoneUsageDescription" = "When remote microphone is enabled, GoDesk forwards this Mac's microphone to the controlled Mac.";
+"NSAppleEventsUsageDescription" = "GoDesk uses system events to restart or shut down this Mac after you confirm a remote power request.";

@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Based on OpenRemote original portions. Copyright (c) 2026 pepedd864. Modified for GoDesk 2026-12-30.
+// See LICENSE and NOTICE (GPLv3 section 7(b) attribution). No warranty.
+// Third-party materials retain their own licenses. See THIRD_PARTY.md.
+
+#ifndef GODESK_NATIVE_REMOTE_DESK_POLICY_H_
+#define GODESK_NATIVE_REMOTE_DESK_POLICY_H_
+
+#include <string_view>
+
+namespace godesk_native {
+
+// A new helper command must explicitly opt in to view-only sessions.
+constexpr bool AllowsDeskCommand(bool control, std::string_view kind) {
+  return control || kind == "start" || kind == "stop" || kind == "capture-drain" ||
+         kind == "stream-probe" || kind == "switch-display" || kind == "keyframe" || kind == "video-pause" ||
+         kind == "video-resume" || kind == "video-cadence" || kind == "bitrate" ||
+         kind == "cursor" || kind == "multiscreen-start" || kind == "multiscreen-stop" ||
+         kind == "multiscreen-cursor" || kind == "multiscreen-rate" ||
+         kind == "multiscreen-keyframe" || kind == "multiscreen-format";
+}
+
+// A revoked session may finish draining but never start new work. Unlock
+// is a separate scope from ordinary keyboard and mouse control.
+constexpr bool AllowsLiveDeskCommand(bool active, bool control, bool unlock, std::string_view kind) {
+  if (!active) return kind == "stop" || kind == "capture-drain" || (control && kind == "release");
+  return AllowsDeskCommand(control, kind) && (kind != "unlock-request" || unlock);
+}
+
+static_assert(AllowsDeskCommand(false, "stream-probe") && !AllowsLiveDeskCommand(false, true, true, "stream-probe"));
+static_assert(AllowsDeskCommand(false, "start") && AllowsDeskCommand(true, "input"));
+static_assert(!AllowsDeskCommand(false, "input") && !AllowsDeskCommand(false, "unlock-request"));
+static_assert(!AllowsDeskCommand(false, "window-resize") && !AllowsDeskCommand(false, "window-focus"));
+static_assert(!AllowsDeskCommand(false, "sas") && !AllowsDeskCommand(false, "unknown"));
+
+}  // namespace godesk_native
+#endif

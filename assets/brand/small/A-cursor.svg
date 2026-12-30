@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="光标兔 · 小尺寸">
+  <title>Cursor Bunny · Small</title>
+  <g fill="#418EFF" stroke="#191826" stroke-width="18" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M114 198L69 112C25 25 156 -9 180 72L206 166ZM231 159L254 92C282 13 387 57 354 127L322 194Z"/>
+    <path d="M19 322C19 210 112 132 238 132C365 132 438 200 438 305C438 425 350 469 218 469C84 469 19 423 19 322Z"/>
+    <path fill="#191826" stroke="none" d="M71 307C71 228 164 175 264 175C349 175 398 218 398 277C398 347 332 368 225 380C130 389 71 368 71 307Z"/>
+    <path fill="none" stroke="#FFF9E9" stroke-width="31" d="M127 309C135 259 179 241 204 287M274 272C285 225 326 217 345 251"/>
+    <path fill="#FFF9E9" stroke-width="20" d="M306 307L368 484L398 431L449 486L491 443L434 393L491 370Z"/>
+  </g>
+</svg>
