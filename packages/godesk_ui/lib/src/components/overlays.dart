@@ -1043,7 +1043,6 @@ Widget wrapPopoverOpticalSurface(
         enterScale: 1.10,
         exitScale: 1.08,
       );
-      final mistSigma = (1.0 - o.clarity) * 14.0;
       return ORBlurOpacityScope(
         opacity: o.backdropOpacity,
         child: Transform.scale(
@@ -1071,17 +1070,9 @@ Widget wrapPopoverOpticalSurface(
                 ),
               Opacity(
                 opacity: o.opacity,
-                child: ImageFiltered(
-                  enabled: mistSigma > 0.05,
-                  imageFilter: ImageFilter.blur(
-                    sigmaX: mistSigma,
-                    sigmaY: mistSigma,
-                    tileMode: TileMode.decal,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(bleed),
-                    child: content,
-                  ),
+                child: Padding(
+                  padding: EdgeInsets.all(bleed),
+                  child: content,
                 ),
               ),
             ],
@@ -1210,7 +1201,6 @@ class ORPopoverCard extends StatelessWidget {
           enterScale: 1.14,
           exitScale: 1.11,
         );
-        final mistSigma = (1.0 - o.clarity) * 16.0;
 
         return ORBlurOpacityScope(
           opacity: o.backdropOpacity,
@@ -1239,17 +1229,9 @@ class ORPopoverCard extends StatelessWidget {
                   ),
                 Opacity(
                   opacity: o.opacity,
-                  child: ImageFiltered(
-                    enabled: mistSigma > 0.05,
-                    imageFilter: ImageFilter.blur(
-                      sigmaX: mistSigma,
-                      sigmaY: mistSigma,
-                      tileMode: TileMode.decal,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(bleed),
-                      child: content,
-                    ),
+                  child: Padding(
+                    padding: EdgeInsets.all(bleed),
+                    child: content,
                   ),
                 ),
               ],
